@@ -26,7 +26,7 @@ We restrict ourselves to policies of the form $\pi(a \mid t, x) \propto \exp(\Ph
 $$
 \Phi^{n+1} = \frac{1}{1 + \lambda_n \tau} \Big( \lambda_n H^n + \Phi^n \Big),
 $$
-where $H^n$ can be interpreted as the gradient of $v^{\pi^n}$ with respect to $\pi$. This is the same formula as proximal gradient ascent on $\mathbb{R}^m$ with $h = -\frac{1}{2}|\cdot|^2$, which aligns with the usual understanding of an entropy regularizer being analogous to a quadratic function.
+where $H^n$ can be interpreted as the gradient of $v^{\pi^n}$ with respect to $\pi$. This is the same formula as proximal gradient ascent on $\mathbb{R}^m$ with $h = -\frac{1}{2} \lvert \cdot \rvert^2$, which aligns with the usual understanding of an entropy regularizer being analogous to a quadratic function.
 
 Proofs of convergence in this setting are scarce when $\sigma$ depends on the action; to our knowledge, they only exist for special cases, such as $d = 1$, or convergence to a neighborhood of the optimal policy $\pi^\ast$. We prove that our method converges to $\pi^\ast$ regardless of how large $d$ is, under some assumptions on how large the effect of the action on $\sigma$ is and on how large $\beta$ is. Moreover, we prove a convergence rate, which is superpolynomial in the general case and exponential in a special case. We suspect that the superpolynomial rate is suboptimal - this would be an interesting direction for future research.
 
@@ -34,7 +34,7 @@ Proofs of convergence in this setting are scarce when $\sigma$ depends on the ac
 
 We implement the algorithm as an actor-critic method that only uses simulated trajectories, so it does not need to know $b$, $\sigma$, $r$, or $g$. The experiment also departs from our theory - the action fully controls $\sigma$, $\beta = 0$, and $H^n$ is only estimated - so it suggests that our assumptions may be stronger than needed.
 
-The algorithm cannot be run at $\tau = 0$, which is the price we want. So we train at six values of $\tau$ from $0.05$ down to $0.05/32$, with 9 random seeds each, and extrapolate to $\tau = 0$. Since the regularized price is known to approach the true price at a rate of at most $O(\tau |\ln \tau|)$, we fit the model $\hat{V} = \hat{V}_0 + \hat{C}\, \tau \ln \tau$ by generalized least squares, where $\hat{V}$ are estimates of the price and $\hat{V}_0$ is the extrapolated price. Because this rate is asymptotic, we exclude the two largest values of $\tau$ from the fit. We estimate prices in two ways: by Monte Carlo with 20,480 trajectories (left), and by solving a linear PDE for the value function of the trained policy (right).
+The algorithm cannot be run at $\tau = 0$, which is the price we want. So we train at six values of $\tau$ from $0.05$ down to $0.05/32$, with 9 random seeds each, and extrapolate to $\tau = 0$. Since the regularized price is known to approach the true price at a rate of at most $O(\tau \lvert \ln \tau \rvert)$, we fit the model $\hat{V} = \hat{V}_0 + \hat{C}\, \tau \ln \tau$ by generalized least squares, where $\hat{V}$ are estimates of the price and $\hat{V}_0$ is the extrapolated price. Because this rate is asymptotic, we exclude the two largest values of $\tau$ from the fit. We estimate prices in two ways: by Monte Carlo with 20,480 trajectories (left), and by solving a linear PDE for the value function of the trained policy (right).
 
 ![Convergence of the estimated option price as tau goes to 0](/images/proximal_method_convergence.png)
 
