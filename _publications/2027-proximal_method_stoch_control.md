@@ -8,9 +8,36 @@ excerpt: 'We propose a proximal gradient method for solving entropy-regularized 
 date: '2026-12-09'
 venue: 'arxiv preprint'
 slidesurl: 'TBD'
-paperurl: '[Link](https://arxiv.org/abs/2612.14350)'
+paperurl: 'https://arxiv.org/abs/2612.14350'
 citation: 'Winston Yu, Qiang Du, Wenpin Tang,
 A proximal gradient algorithm for entropy-regularized stochastic control: a convergence rate analysis,
 arXiv preprint arXiv:2612.14350 [math.OC], 2026.'
 ---
 
+Proximal gradient ascent is a popular algorithm in optimization, where the objective function can be written as $f + \tau h$, where $f$ and $h$ are two functions bounded from above and where $\tau > 0$ is a parameter that expresses the importance of maximizing $h$. We adapt this to the entropy-regularized stochastic control setting, which is part of the mathematical foundation for continuous-time reinforcement learning, and we apply it to pricing options when the volatility is uncertain.
+
+To give a very short explanation of entropy-regularized stochastic control, we control an $\mathbb{R}^d$-valued process $X^\pi$ by taking random actions $a_t$ sampled from a policy $\pi(\cdot \mid t, X^\pi_t)$, which is a probability distribution on a space of allowed actions $\mathcal{A}$. $X^\pi$ solves an SDE whose drift $b$ and diffusion coefficient $\sigma$ depend on the action. The goal of picking $\pi$ is to maximize
+$$
+v^\pi(t, x) = \mathbb{E}\bigg[ \int_t^T e^{-\beta(s - t)} \Big[ r(s, X^\pi_s, a_s) - \tau\, \mathcal{H}\big(\pi(\cdot \mid s, X^\pi_s)\big) \Big]\, ds + e^{-\beta(T - t)} g(X^\pi_T) \,\bigg|\, X^\pi_t = x \bigg],
+$$
+where $r$ and $g$ are reward functions, $\beta \geq 0$ is a discount factor, and $\mathcal{H}$ is an entropy regularizer. In other words, we want to maximize the rewards from $r$ and $g$, which correspond to $f$, but we simultaneously do not want to incur a large cost from the regularization $-\tau \mathcal{H}$, which corresponds to $h$.
+
+We restrict ourselves to policies of the form $\pi(a \mid t, x) \propto \exp(\Phi(t, x, a))$. This is not truly a restriction, as the optimal policy is indeed of this form. For learning rates $\{\lambda_n\}_{n=0}^\infty$ and starting from some initial $\Phi^0$, the iterates of the proximal algorithm are
+$$
+\Phi^{n+1} = \frac{1}{1 + \lambda_n \tau} \Big( \lambda_n H^n + \Phi^n \Big),
+$$
+where $H^n$ can be interpreted as the gradient of $v^{\pi^n}$ with respect to $\pi$. This is the same formula as proximal gradient ascent on $\mathbb{R}^m$ with $h = -\frac{1}{2}|\cdot|^2$, which aligns with the usual understanding of an entropy regularizer being analogous to a quadratic function.
+
+Proofs of convergence in this setting are scarce when $\sigma$ depends on the action; to our knowledge, they only exist for special cases, such as $d = 1$, or convergence to a neighborhood of the optimal policy $\pi^\ast$. We prove that our method converges to $\pi^\ast$ regardless of how large $d$ is, under some assumptions on how large the effect of the action on $\sigma$ is and on how large $\beta$ is. Moreover, we prove a convergence rate, which is superpolynomial in the general case and exponential in a special case. We suspect that the superpolynomial rate is suboptimal - this would be an interesting direction for future research.
+
+**Experiment: options pricing under uncertain volatility.** The Black-Scholes model assumes that the volatility of a stock is known and constant, which is not the case in practice. Instead, we only assume that the volatility of each of $d = 2$ stocks stays between 10% and 20%, and we ask for the worst-case price of the option - the smallest price at which the seller can hedge it no matter what the volatility does inside that band. This is a control problem of the type above, where the action is the volatility itself. In other words, the action only affects $\sigma$, which is precisely the case where convergence results are scarce. The option is a call spread on the geometric average of the two stock prices, with strikes 90 and 110, initial stock prices of 100, and a maturity of 1 year.
+
+We implement the algorithm as an actor-critic method that only uses simulated trajectories, so it does not need to know $b$, $\sigma$, $r$, or $g$. The experiment also departs from our theory - the action fully controls $\sigma$, $\beta = 0$, and $H^n$ is only estimated - so it suggests that our assumptions may be stronger than needed.
+
+The algorithm cannot be run at $\tau = 0$, which is the price we want. So we train at six values of $\tau$ from $0.05$ down to $0.05/32$, with 9 random seeds each, and extrapolate to $\tau = 0$. Since the regularized price is known to approach the true price at a rate of at most $O(\tau |\ln \tau|)$, we fit the model $\hat{V} = \hat{V}_0 + \hat{C}\, \tau \ln \tau$ by generalized least squares, where $\hat{V}$ are estimates of the price and $\hat{V}_0$ is the extrapolated price. Because this rate is asymptotic, we exclude the two largest values of $\tau$ from the fit. We estimate prices in two ways: by Monte Carlo with 20,480 trajectories (left), and by solving a linear PDE for the value function of the trained policy (right).
+
+![Convergence of the estimated option price as tau goes to 0](/images/proximal_method_convergence.png)
+
+The gray lines are the individual seeds, and the purple line is their mean. The orange line is the price of the optimal regularized policy, estimated in the same two ways, and the black line is the optimal regularized price computed directly by an explicit Euler scheme. So the purple-orange gap measures error from training, and the orange-black gap measures error from estimating the price.
+
+Extrapolating to $\tau = 0$, the trained policies give a price of 10.415 (standard error 0.0195) by Monte Carlo and 10.455 (standard error 0.0013) by solving the PDE, compared to 10.481 from the explicit Euler scheme. The training error is 0.043 by Monte Carlo but shrinks to 0.019 when the same policies are evaluated by solving the PDE, so we hypothesize that most of the Monte Carlo gap is due to Monte Carlo estimation rather than training. Moreover, the trained policies put almost all of their mass at the corners of the volatility band, which agrees with the known fact that the optimal control is bang-bang when $\tau = 0$.
