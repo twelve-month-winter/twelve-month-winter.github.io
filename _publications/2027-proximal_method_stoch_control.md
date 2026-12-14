@@ -3,12 +3,14 @@ title: "A proximal gradient algorithm for entropy-regularized stochastic control
 collection: publications
 category: manuscripts
 permalink: /publication/proximal_method_stoch_control
-excerpt: 'This paper proposes a proximal gradient algorithm for finding the optimal policy for entropy-regularized stochastic control problems. Under standard regularity and smallness assumptions, we show that the iterates of the proximal method converges in an appropriate sense to the optimal policy and the optimal value function. Under an additional assumption on either the step size or the regularity of the initial condition, we prove the convergence rate of the algorithm. Importantly, the volatility coefficient of the controlled diffusion is allowed to be controlled.'
-date: '2026-11-30'
-venue: 'TBD'
+excerpt: 'We propose a proximal gradient method for solving entropy-regularized stochastic control problems, in which the state space has arbitrary dimension and the control may enter the diffusion coefficient nonlinearly. Under a smallness condition on the effect of the control on the diffusion coefficient, on the terminal reward in the finite-horizon case, and for a sufficiently large discount factor, we show that the iterates of the proximal method converge at a superpolynomial rate to the optimal policy. In the finite-horizon case, under a mild assumption on the regularity of the density of the initial condition, we show that the rate of convergence is exponential. Our assumptions concern only the model data, the initial policy, and the step sizes. Finally, we present a numerical experiment that suggests that our assumptions may be stronger than necessary.
+'
+date: '2026-12-09'
+venue: 'arxiv preprint'
 slidesurl: 'TBD'
-paperurl: 'TBD'
-citation: 'TBD.'
+paperurl: '[Link](https://arxiv.org/abs/2612.14350)'
+citation: 'Winston Yu, Qiang Du, Wenpin Tang,
+A proximal gradient algorithm for entropy-regularized stochastic control: a convergence rate analysis,
+arXiv preprint arXiv:2612.14350 [math.OC], 2026.'
 ---
 
-The contents above will be part of a list of publications, if the user clicks the link for the publication than the contents of section will be rendered as a full page, allowing you to provide more information about the paper for the reader. When publications are displayed as a single page, the contents of the above "citation" field will automatically be included below this section in a smaller font.
